@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rose of Words</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#050409;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+/* ============ 1. DATA: "I love you" dalam 117 bahasa (nama|teks) ============ */
+const RAW=`English|I love you
+Spanish|Te quiero
+French|Je t’aime
+German|Ich liebe dich
+Italian|Ti amo
+Portuguese|Eu te amo
+Dutch|Ik hou van je
+Swedish|Jag älskar dig
+Norwegian|Jeg elsker deg
+Danish|Jeg elsker dig
+Finnish|Minä rakastan sinua
+Icelandic|Ég elska þig
+Irish|Tá grá agam duit
+Welsh|Rwy’n dy garu di
+Scottish Gaelic|Tha gaol agam ort
+Catalan|T’estimo
+Basque|Maite zaitut
+Galician|Quérote
+Polish|Kocham cię
+Czech|Miluji tě
+Slovak|Ľúbim ťa
+Slovenian|Ljubim te
+Croatian|Volim te
+Serbian|Волим те
+Macedonian|Те сакам
+Bulgarian|Обичам те
+Romanian|Te iubesc
+Hungarian|Szeretlek
+Greek|Σ’ αγαπώ
+Russian|Я тебя люблю
+Ukrainian|Я тебе кохаю
+Belarusian|Я цябе кахаю
+Lithuanian|Aš tave myliu
+Latvian|Es tevi mīlu
+Estonian|Ma armastan sind
+Albanian|Të dua
+Maltese|Inħobbok
+Turkish|Seni seviyorum
+Azerbaijani|Səni sevirəm
+Kazakh|Мен сені сүйемін
+Uzbek|Men seni sevaman
+Armenian|Ես քեզ սիրում եմ
+Georgian|მიყვარხარ
+Hebrew|אני אוהב אותך
+Arabic|أحبك
+Persian|دوستت دارم
+Kurdish|Ez ji te hez dikim
+Urdu|مجھے تم سے محبت ہے
+Hindi|मैं तुमसे प्यार करता हूँ
+Bengali|আমি তোমাকে ভালোবাসি
+Nepali|म तिमीलाई माया गर्छु
+Sinhala|මම ඔබට ආදරෙයි
+Tamil|நான் உன்னை காதலிக்கிறேன்
+Telugu|నేను నిన్ను ప్రేమిస్తున్నాను
+Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ
+Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു
+Marathi|मी तुझ्यावर प्रेम करतो
+Gujarati|હું તને પ્રેમ કરું છું
+Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ
+Thai|ฉันรักคุณ
+Lao|ຂ້ອຍຮັກເຈົ້າ
+Khmer|ខ្ញុំស្រលាញ់អ្នក
+Burmese|ကျွန်တော် မင်းကို ချစ်တယ်
+Vietnamese|Anh yêu em
+Indonesian|Aku cinta kamu
+Malay|Saya cintakan awak
+Filipino|Mahal kita
+Javanese|Aku tresna karo kowe
+Sundanese|Abdi bogoh ka anjeun
+Cebuano|Gihigugma tika
+Japanese|愛してる
+Korean|사랑해요
+Chinese|我爱你
+Cantonese|我愛你
+Mongolian|Би чамд хайртай
+Swahili|Nakupenda
+Afrikaans|Ek is lief vir jou
+Zulu|Ngiyakuthanda
+Xhosa|Ndiyakuthanda
+Yoruba|Mo nifẹ rẹ
+Igbo|A hụrụ m gị n’anya
+Hausa|Ina son ka
+Somali|Waan ku jecelahay
+Amharic|እወድሃለሁ
+Malagasy|Tiako ianao
+Kinyarwanda|Ndagukunda
+Tswana|Ke a go rata
+Shona|Ndinokuda
+Wolof|Da ma la bëgg
+Sesotho|Kea u rata
+Lingala|Nalingi yo
+Chichewa|Ndimakukonda
+Luganda|Nkwagala
+Hawaiian|Aloha au iā ʻoe
+Maori|Aroha ana ahau ki a koe
+Samoan|Ou te alofa ia te oe
+Tongan|ʻOku ou ʻofa atu
+Fijian|Au domoni iko
+Haitian Creole|Mwen renmen ou
+Quechua|Munakuyki
+Guarani|Rohayhu
+Nahuatl|Nimitztlazohtla
+Esperanto|Mi amas vin
+Latin|Te amo
+Yiddish|איך האב דיך ליב
+Luxembourgish|Ech hunn dech gär
+Frisian|Ik hâld fan dy
+Breton|Da garout a ran
+Corsican|Ti tengu caru
+Occitan|T’aimi
+Faroese|Eg elski teg
+Tatar|Мин сине яратам
+Kyrgyz|Мен сени сүйөм
+Tajik|Ман туро дӯст медорам
+Turkmen|Men seni söýýärin
+Hmong|Kuv hlub koj
+Papiamento|Mi stima bo`;
+const LANGS=RAW.split('\n').map(l=>l.split('|')), NL=LANGS.length;
+
+/* ============ 2. PENGATURAN ============ */
+const N=22186;            // total kata di seluruh bunga
+const N_STEM=2600;        // kata di batang
+const N_LEAF=1200;        // kata per daun
+const N_PISTIL=150;       // kata hijau di tengah bunga
+const N_PETAL=N-N_STEM-2*N_LEAF-N_PISTIL;
+const COLS=8, ROWS=16;    // atlas teks: 8 x 16 sel (cukup untuk 117 bahasa)
+const rnd=Math.random;
+
+/* ============ 3. RENDERER & KAMERA ============ */
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(50,1,0.05,100);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ============ 4. MATEMATIKA BUNGA ============ */
+const stemC=y=>V(0.28*Math.sin(y*0.6+0.5),y,0.2*Math.cos(y*0.5));
+
+// sudut kelopak (k = lapisan, j = kelopak ke-j di lapisan itu)
+function thF(k,j,v,ue,ph){
+  const n=3+k, wf=.55+.45*Math.sin(Math.PI*(.2+.8*ue));
+  return k*.75+ph+(6.2832/n)*(j+.6*v*wf);
+}
+// bentuk BUD (tertutup seperti tulip)
+function closedP(k,j,u,v,ph){
+  const ue=u*(1-.25*v*v), a=thF(k,j,v,ue,ph), R=.18+.09*k;
+  const r=R*Math.sin(Math.PI*(.12+.84*ue)), y=.3+(1.75-.07*k)*ue;
+  return V(r*Math.cos(a),y,r*Math.sin(a));
+}
+// bentuk BLOOM (piring mekar dengan tepi bergelombang)
+function openP(k,j,u,v,ph){
+  const ue=u*(1-.35*v*v), a=thF(k,j,v,ue,ph), kk=k/6;
+  const r=.08+.19*k+(.35+.2*k)*Math.pow(ue,1.15)+.12*Math.sin(7*a+k*2)*ue*ue*kk;
+  const y=.5-.05*k+(1.1-.12*k)*Math.pow(ue,.8)-.15*kk*ue*ue*ue+.08*Math.sin(6*a+k)*ue*ue*kk;
+  return V(r*Math.cos(a),y,r*Math.sin(a));
+}
+const LEAVES=[{y:-1.9,a:0.9,len:1.9},{y:-3.1,a:4.0,len:1.5}];
+function leafP(L,u,v){
+  const d=V(Math.cos(L.a),0,Math.sin(L.a)), p=V(-d.z,0,d.x);
+  const w=.34*L.len/1.8*Math.sin(Math.PI*Math.pow(u,.7))*(1-.3*u);
+  return stemC(L.y).add(d.multiplyScalar(L.len*u)).add(V(0,.5*u-.7*u*u,0)).add(p.multiplyScalar(v*w));
+}
+
+/* ============ 5. INSTANCED MESH (1 kata = 1 kuad) ============ */
+const g=new THREE.PlaneGeometry(1,0.25);
+const cell=new Float32Array(N), tm=new Float32Array(N), col=new Float32Array(N*3), SS=new Float32Array(N*3);
+const A=new Float32Array(N*4), B=new Float32Array(N*4), C=new Float32Array(N*4), D=new Float32Array(N*4);
+
+const mesh=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({
+  uniforms:{uMap:{value:null},uTime:{value:0},uBloom:{value:0}},
+  transparent:false, depthWrite:true, side:THREE.DoubleSide,   // teks solid + depth test: kelopak menutupi batang
+  vertexShader:`
+    attribute float aCell, aTime;
+    attribute vec3 aColor, aS;
+    attribute vec4 aA, aB, aC, aD;          // matriks pose "mekar"
+    uniform float uTime, uBloom;
+    varying vec2 vUv; varying vec3 vCol; varying float vA, vD;
+    void main(){
+      float k   = smoothstep(aTime, aTime+0.9, uTime);   // muncul
+      float fly = smoothstep(aTime+0.1, aTime+2.4, uTime); // terbang dari luar
+      mat4 M2 = mat4(aA,aB,aC,aD);
+      mat4 Mx = instanceMatrix + (M2 - instanceMatrix) * uBloom; // bud -> bloom
+      vec4 wp = Mx * vec4(position * (1.+3.5*(1.-fly)) * (0.3+0.7*k), 1.);
+      wp.xyz += aS * (1.-fly);
+      float c = mod(aCell, ${COLS}.), r = floor(aCell/${COLS}.);
+      vUv = vec2((c+uv.x)/${COLS}., 1.-(r+1.-uv.y)/${ROWS}.);
+      float pink = step(aColor.g+0.15, aColor.r);
+      vCol = mix(aColor, mix(aColor, vec3(1.,.82,.9), .55), uBloom*pink);
+      vA = k * (0.5+0.5*fly) * 0.9;
+      vec4 mv = modelViewMatrix * wp;
+      vD = -mv.z;                          // jarak ke kamera
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader:`
+    uniform sampler2D uMap; varying vec2 vUv; varying vec3 vCol; varying float vA, vD;
+    void main(){
+      float a = texture2D(uMap, vUv).r * (1.5 + .18*vD) * vA;   // makin jauh, huruf makin tebal
+      if(a < .5) discard;                // alpha-test: hanya piksel huruf yang digambar
+      gl_FragColor = vec4(vCol, 1.);
+    }`
+}),N);
+const IM=mesh.instanceMatrix.array;
+let n=0;
+const T=()=>-1.5*Math.log(1-Math.min(rnd(),.9995));   // waktu muncul (eksponensial)
+
+function add(m1,m2,t,c){
+  IM.set(m1.elements,n*16);
+  const e=(m2||m1).elements;
+  A.set(e.slice(0,4),n*4); B.set(e.slice(4,8),n*4); C.set(e.slice(8,12),n*4); D.set(e.slice(12,16),n*4);
+  cell[n]=(rnd()*NL)|0; tm[n]=t; col.set(c,n*3);
+  const a=rnd()*6.283, b=rnd()*2-1, r=2.5+rnd()*6, q=Math.sqrt(1-b*b);   // posisi awal acak di luar
+  SS.set([r*q*Math.cos(a),r*b,r*q*Math.sin(a)],n*3);
+  n++;
+}
+// matriks yang menempelkan kata ke permukaan (teks mengikuti kelengkungan)
+function pose(fn,u,v,s){
+  const P=fn(u,v), Pu=fn(u+.01,v).sub(P), Pv=fn(u,v+.01).sub(P);
+  const X=Pv.normalize(), Z=new THREE.Vector3().crossVectors(X,Pu).normalize(), Y=new THREE.Vector3().crossVectors(Z,X);
+  return new THREE.Matrix4().makeBasis(X.multiplyScalar(s),Y.multiplyScalar(s),Z.multiplyScalar(s)).setPosition(P);
+}
+const hsl=(h,s,l)=>{const c=new THREE.Color().setHSL(h/360,s,l);return [c.r,c.g,c.b];};
+
+// --- kelopak: 7 lapisan, tiap kata punya 2 pose (bud & bloom) ---
+const wts=[.04,.07,.1,.14,.18,.22,.25]; let used=0;
+for(let k=0;k<7;k++){
+  const cnt=k<6?Math.floor(N_PETAL*wts[k]):N_PETAL-used; used+=cnt;
+  const nk=3+k, ph=rnd()*.3;
+  for(let i=0;i<cnt;i++){
+    const j=(rnd()*nk)|0, u=.02+rnd()*.96, v=rnd()*2-1, s=.09+.01*k+rnd()*.07;
+    add(pose((a,b)=>closedP(k,j,a,b,ph),u,v,s),
+        pose((a,b)=>openP(k,j,a,b,ph),u,v,s),
+        T(), hsl(333+rnd()*14-k,.9,.52+rnd()*.14+.02*k));
+  }
+}
+// --- batang ---
+for(let i=0;i<N_STEM;i++){
+  const y=-4.6+rnd()*5.0, a=rnd()*6.283, c=stemC(y), cp=stemC(y+.01);
+  const P=c.clone().add(V(.05*Math.cos(a),0,.05*Math.sin(a)));
+  const Pu=cp.sub(c), Pv=V(-Math.sin(a),0,Math.cos(a)), s=.06+rnd()*.04;
+  const X=Pv.normalize(), Z=new THREE.Vector3().crossVectors(X,Pu).normalize(), Y=new THREE.Vector3().crossVectors(Z,X);
+  add(new THREE.Matrix4().makeBasis(X.multiplyScalar(s),Y.multiplyScalar(s),Z.multiplyScalar(s)).setPosition(P),
+      null, T()*.8+(y+4.6)*.15, hsl(145+rnd()*12,.8,.5+rnd()*.15));
+}
+// --- daun ---
+LEAVES.forEach(L=>{
+  for(let i=0;i<N_LEAF;i++)
+    add(pose((a,b)=>leafP(L,a,b),.03+rnd()*.94,rnd()*2-1,.09+rnd()*.06),
+        null, T()+.5, hsl(140+rnd()*12,.7,.5+rnd()*.15));
+});
+// --- putik hijau di tengah ---
+for(let i=0;i<N_PISTIL;i++){
+  const a=rnd()*6.283, r=.16*rnd(), s=.05+rnd()*.03;
+  add(new THREE.Matrix4().makeScale(s,s,s).setPosition(r*Math.cos(a),.35+rnd()*.5,r*Math.sin(a)),
+      null, 4+rnd()*3, [.45,1,.65]);
+}
+
+mesh.instanceMatrix.needsUpdate=true;
+g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell,1));
+g.setAttribute('aTime', new THREE.InstancedBufferAttribute(tm,1));
+g.setAttribute('aColor',new THREE.InstancedBufferAttribute(col,3));
+g.setAttribute('aS',    new THREE.InstancedBufferAttribute(SS,3));
+g.setAttribute('aA',    new THREE.InstancedBufferAttribute(A,4));
+g.setAttribute('aB',    new THREE.InstancedBufferAttribute(B,4));
+g.setAttribute('aC',    new THREE.InstancedBufferAttribute(C,4));
+g.setAttribute('aD',    new THREE.InstancedBufferAttribute(D,4));
+mesh.frustumCulled=false;
+scene.add(mesh);
+
+// bintang latar
+(function(){
+  const p=new Float32Array(600); for(let i=0;i<600;i++) p[i]=(rnd()-.5)*50;
+  const s=new THREE.BufferGeometry(); s.setAttribute('position',new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(s,new THREE.PointsMaterial({color:0x7d7090,size:.04,transparent:true,opacity:.5})));
+})();
+
+/* ============ 6. ATLAS TEKS (semua "I love you" digambar sekali ke 1 canvas) ============ */
+function makeAtlas(){
+  const cv=document.createElement('canvas'); cv.width=2048; cv.height=1024;
+  const x=cv.getContext('2d'); x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
+  const fam='"Cormorant Garamond",Georgia,"Noto Sans",serif';
+  LANGS.forEach((l,i)=>{
+    let fs=42; x.font='600 '+fs+'px '+fam;
+    while(x.measureText(l[1]).width>238&&fs>12){fs-=2;x.font='600 '+fs+'px '+fam;}
+    x.fillText(l[1],(i%COLS)*256+128,Math.floor(i/COLS)*64+32);
+  });
+  const t=new THREE.CanvasTexture(cv);
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+
+/* ============ 7. KAMERA SINEMATIK ============ */
+// [detik, jarak, tinggi kamera, titik yang dilihat]
+const KF=[[0,8,1.2,-1.1],[4,7.6,1.8,-1],[6,6,3.8,.2],[8.5,4.2,3.8,.5],[11,2.6,2.6,.6],
+          [13.5,1.8,1.5,.7],[16.5,4.5,2.4,-.1],[20,7.2,3.2,-.9],[25,7.2,3.2,-.9]];
+function kf(t){
+  const L=KF[KF.length-1]; if(t>=L[0]) return L;
+  for(let i=0;i<KF.length-1;i++){
+    const a=KF[i], b=KF[i+1];
+    if(t<b[0]){let s=(t-a[0])/(b[0]-a[0]); s=s*s*(3-2*s); return a.map((v,j)=>v+(b[j]-v)*s);}
+  }
+}
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
+
+/* ============ 8. INTERAKSI & LOOP ============ */
+let t0=performance.now(), drag=0, zoom=1, dragging=false, lx=0;
+function resize(){
+  renderer.setSize(innerWidth,innerHeight,false);
+  cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+canvas.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(dragging){drag+=(e.clientX-lx)*.008;lx=e.clientX;}});
+addEventListener('wheel',e=>{zoom=Math.min(1.6,Math.max(.4,zoom*(1+e.deltaY*.001)));},{passive:true});
+addEventListener('dblclick',()=>{t0=performance.now();});   // klik 2x = ulang animasi
+
+function frame(){
+  requestAnimationFrame(frame);
+  const t=(performance.now()-t0)/1000;
+  mesh.material.uniforms.uTime.value=t;
+  mesh.material.uniforms.uBloom.value=ss(4.5,10.5,t);      // bud -> bloom antara detik 4.5 - 10.5
+  const [,r0,cy,ty]=kf(t);
+  const r=r0*(cam.aspect<.8?.8/cam.aspect:1)*(t>20?zoom:1), ang=.1*t+drag;
+  cam.position.set(Math.sin(ang)*r,cy,Math.cos(ang)*r);
+  cam.lookAt(0,ty,0);
+  renderer.render(scene,cam);
+}
+const wait=document.fonts&&document.fonts.load
+  ? Promise.race([document.fonts.load('600 40px "Cormorant Garamond"'),new Promise(r=>setTimeout(r,1500))])
+  : Promise.resolve();
+wait.catch(()=>{}).then(()=>{
+  mesh.material.uniforms.uMap.value=makeAtlas();
+  t0=performance.now(); frame();
+});
+})();
+</script>
+</body>
+</html>

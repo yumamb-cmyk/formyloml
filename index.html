@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Scrapbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stage"><div class="scene" id="scene"><div class="book" id="book"></div></div></div>
+<div class="tg"><button id="fl">Flat</button><button id="d3" class="on">3D</button><button id="rt" title="Putar buku">⟳</button><button id="zo" title="Perkecil" aria-label="Perkecil">−</button><button id="zv" title="Kembalikan ke 100%">100%</button><button id="zi" title="Perbesar" aria-label="Perbesar">+</button></div>
+<div class="hint" id="hint">swipe to flip · pinch or hit + to zoom in ✦</div>
+<div class="bar">
+  <button id="pv" aria-label="Sebelumnya">‹</button>
+  <div class="mid"><span id="lb"></span><i><b id="pg"></b></i></div>
+  <button id="nx" aria-label="Berikutnya">›</button>
+  <button id="md" aria-label="Ganti 1 / 2 halaman" style="font-size:22px">📄</button>
+</div>
+<script src="script.js"></script>
+<script src="zoom.js"></script>
+<script src="intro.js"></script>
+</body>
+</html>
